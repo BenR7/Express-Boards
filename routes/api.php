@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ImageApiController;
 use App\Http\Controllers\AdminApiController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
@@ -21,6 +22,12 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/images', [ImageApiController::class, 'store']);
+    Route::get('/images/mine', [ImageApiController::class, 'mine']);
+    Route::get('/images/others', [ImageApiController::class, 'others']);
+    Route::get('/images/latest', [ImageApiController::class, 'latest']);
+    Route::put('/images/{image}', [ImageApiController::class, 'update']);
+    Route::delete('/images/{image}', [ImageApiController::class, 'destroy']);
 
 });
 

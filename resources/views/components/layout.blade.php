@@ -21,6 +21,8 @@
         Admin Area
     </a>
 
+
+    {{-- Dropdown menu --}}
     <div class="relative grid place-items-center"
          x-data="{ open: false }"
          auth-only
@@ -35,6 +37,11 @@
 
                 <p class="username" id="username"></p>
 
+                <a href="{{ route('publishing') }}"
+                    class="block hover:bg-slate-100 pl-4 pr-8 py-2">
+                    Publishing
+                </a>
+                
                 <a href="{{ route('dashboard') }}"
                    class="block hover:bg-slate-100 pl-4 pr-8 py-2">
                     Dashboard

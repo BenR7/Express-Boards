@@ -17,6 +17,10 @@ Route::view('/register', 'auth.register')->name('register');
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
+// publishing page
+Route::get('/publishing', function () {return view('publishing');
+    })->name('publishing');
+
 // Admin pages
 Route::get('/admin/dashboard', function () {
     return view('admin.dashboard');
