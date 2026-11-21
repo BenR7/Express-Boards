@@ -8,23 +8,25 @@ if (usersTable) {
     const nextButton = document.getElementById('next-page');
     const pageInfo = document.getElementById('page-info');
 
+    const editDialog = document.getElementById('edit-user-dialog');
+    const editForm = document.getElementById('edit-user-form');
+    const editError = document.getElementById('edit-user-error');
+
     let currentPage = 1;
 
-    // Load all users in the database
+    // list all the users
     async function loadUsers(page = 1) {
         errorMessage.hidden = true;
 
         usersTable.innerHTML = `
-            <tr>
-                <td colspan="4">Loading users...</td>
-            </tr>
+            <tr><td colspan="5">Loading users...</td></tr>
         `;
 
         // Query the database
         try {
             const response = await apiFetch(`/api/admin/users?page=${page}`);
 
-            // redirect to login if the user is not authenticated
+            // Check that the user is logged in - Send back to login if not
             if (!response.ok) {
                 if (response.status === 401) {
                     sessionStorage.removeItem('token');
@@ -32,7 +34,7 @@ if (usersTable) {
                     return;
                 }
 
-                // User not authorised
+                // user does not have authorisation
                 if (response.status === 403) {
                     throw new Error('You do not have permission to view users.');
                 }
@@ -42,11 +44,16 @@ if (usersTable) {
 
             const result = await response.json();
 
-            currentPage = result.current_page;
+            // If the last user on a page was deleted, go back a page.
+            if (result.data.length === 0 && page > 1) {
+                loadUsers(page - 1);
+                return;
+            }
 
+            currentPage = result.current_page;
             usersTable.innerHTML = '';
 
-            // List each user
+            // List the users
             result.data.forEach(user => {
                 const row = document.createElement('tr');
 
@@ -56,10 +63,34 @@ if (usersTable) {
                     row.appendChild(cell);
                 });
 
+                const actionsCell = document.createElement('td');
+
+                const editButton = document.createElement('button');
+                editButton.textContent = 'Edit';
+                editButton.className = 'btn';
+                editButton.type = 'button';
+
+                editButton.addEventListener('click', () => {
+                    openEditDialog(user);
+                });
+
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'Delete';
+                deleteButton.className = 'btn';
+                deleteButton.type = 'button';
+
+                deleteButton.addEventListener('click', () => {
+                    deleteUser(user);
+                });
+
+                actionsCell.append(editButton, deleteButton);
+                row.appendChild(actionsCell);
+
                 usersTable.appendChild(row);
             });
 
-            pageInfo.textContent = `Page ${result.current_page} of ${result.last_page}`;
+            pageInfo.textContent =
+                `Page ${result.current_page} of ${result.last_page}`;
 
             previousButton.disabled = !result.prev_page_url;
             nextButton.disabled = !result.next_page_url;
@@ -73,7 +104,79 @@ if (usersTable) {
         }
     }
 
-    // navigate the pages
+    function openEditDialog(user) {
+        document.getElementById('edit-user-id').value = user.id;
+        document.getElementById('edit-user-name').value = user.name;
+        document.getElementById('edit-user-email').value = user.email;
+        document.getElementById('edit-user-role').value = user.role;
+
+        editError.hidden = true;
+        editDialog.showModal();
+    }
+
+    editForm.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const id = document.getElementById('edit-user-id').value;
+
+        const updatedUser = {
+            name: document.getElementById('edit-user-name').value,
+            email: document.getElementById('edit-user-email').value,
+            role: document.getElementById('edit-user-role').value
+        };
+
+        try {
+            const response = await apiFetch(`/api/admin/users/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updatedUser)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Failed to update user.');
+            }
+
+            editDialog.close();
+            loadUsers(currentPage);
+
+        } catch (error) {
+            editError.textContent = error.message;
+            editError.hidden = false;
+        }
+    });
+
+    async function deleteUser(user) {
+        if (!confirm(`Are you sure you want to delete ${user.name}?`)) {
+            return;
+        }
+
+        try {
+            const response = await apiFetch(`/api/admin/users/${user.id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || 'Failed to delete user.');
+            }
+
+            loadUsers(currentPage);
+
+        } catch (error) {
+            errorMessage.textContent = error.message;
+            errorMessage.hidden = false;
+        }
+    }
+
+    document.getElementById('cancel-edit').addEventListener('click', () => {
+        editDialog.close();
+    });
+
     previousButton.addEventListener('click', () => {
         loadUsers(currentPage - 1);
     });

@@ -29,4 +29,6 @@ Route::middleware(['auth:sanctum', 'admin'])
     ->prefix('admin')
     ->group(function () {
         Route::get('/users', [AdminApiController::class, 'users']);
+        Route::put('/users/{user}', [AdminApiController::class, 'update']);
+        Route::delete('/users/{user}', [AdminApiController::class, 'destroy']);
     });
