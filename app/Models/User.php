@@ -54,4 +54,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(Post::class);
     }
+
+
+    // Role check
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === 'user';
+    }
 }
