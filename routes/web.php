@@ -18,7 +18,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 // publishing page
-Route::get('/publishing', function () {return view('publishing');
+Route::get('/publishing', function () {return view('users.publishing');
     })->name('publishing');
 
 // Admin pages

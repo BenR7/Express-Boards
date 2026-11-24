@@ -4,6 +4,7 @@ import { apiFetch } from './api';
 import { updateAuthUI } from './auth';
 import './admin-users';
 import './dashboard';
+import './publishing';
 
 // Update the UI based on authentication 
 async function initialiseAuth() {
