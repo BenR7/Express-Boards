@@ -55,6 +55,12 @@ class User extends Authenticatable
         return $this->hasMany(Post::class);
     }
 
+    // users can have many images
+    public function images()
+    {
+        return $this->hasMany(Image::class);
+    }
+
 
     // Role check
     public function isAdmin(): bool
