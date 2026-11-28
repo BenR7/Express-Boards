@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ImageApiController;
 use App\Http\Controllers\AdminApiController;
+use App\Http\Controllers\ProfileApiController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -17,9 +18,14 @@ Route::post('/login', [AuthController::class, 'login']);
 // Protected routes - require authentication
 Route::middleware('auth:sanctum')->group(function () {
 
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    });
+    // Get the authenticated user
+    Route::get('/user', function (Request $request) {return $request->user();});
+
+    // Update user name and email
+    Route::put('/user', [ProfileApiController::class, 'update']);
+
+    // Update user password
+    Route::put('/user/password', [ProfileApiController::class, 'updatePassword']);
     
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/images', [ImageApiController::class, 'store']);
@@ -28,6 +34,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/images/latest', [ImageApiController::class, 'latest']);
     Route::put('/images/{image}', [ImageApiController::class, 'update']);
     Route::delete('/images/{image}', [ImageApiController::class, 'destroy']);
+    Route::get('/galleries', [ImageApiController::class, 'galleries']);
+    
 
 });
 

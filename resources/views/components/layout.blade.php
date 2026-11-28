@@ -37,6 +37,11 @@
 
                 <p class="username" id="username"></p>
 
+                <a href="{{ route('profile') }}"
+                    class="block hover:bg-slate-100 pl-4 pr-8 py-2">
+                    My Profile
+                </a>
+
                 <a href="{{ route('publishing') }}"
                     class="block hover:bg-slate-100 pl-4 pr-8 py-2">
                     Publishing

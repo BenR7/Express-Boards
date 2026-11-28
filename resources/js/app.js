@@ -5,6 +5,7 @@ import { updateAuthUI } from './auth';
 import './admin-users';
 import './dashboard';
 import './publishing';
+import './profile';
 
 // Update the UI based on authentication 
 async function initialiseAuth() {
