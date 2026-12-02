@@ -71,26 +71,4 @@
     <main class="py-8 px-6 mx-auto w-full max-w-screen-2xl">{{ $slot }}
     </main> 
 </body>
-
-<script>
-    document.getElementById('logout-button')?.addEventListener('click', async function () {
-
-    const token = sessionStorage.getItem('token');
-
-    try {
-        await fetch('/api/logout', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/json'
-            }
-        });
-    } catch (error) {
-        console.error('Logout request failed:', error);
-    } finally {
-        sessionStorage.removeItem('token');
-        window.location.href = '/';
-    }
-});
-</script>
 </html>

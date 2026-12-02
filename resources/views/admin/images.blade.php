@@ -22,12 +22,12 @@
 
             <div>
                 <label for="edit-image-title">Title</label>
-                <input type="text" id="edit-image-title" required>
+                <input type="text" id="edit-image-title" maxlength="255" required>
             </div>
 
             <div>
                 <label for="edit-image-description">Description</label>
-                <textarea id="edit-image-description"></textarea>
+                <textarea id="edit-image-description"  maxlength="2000"></textarea>
             </div>
 
             <div>
@@ -47,4 +47,8 @@
             </div>
         </form>
     </dialog>
+
+    <script>
+    window.imageCategories = @json(config('image_categories'));
+    </script>
 </x-layout>

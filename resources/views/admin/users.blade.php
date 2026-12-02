@@ -27,17 +27,16 @@
             <p id="edit-user-error" class="error" hidden></p>
 
             <form id="edit-user-form">
-                @csrf
                 <input type="hidden" id="edit-user-id">
 
                 <div class="mb-4">
                     <label for="edit-user-name">Name</label>
-                    <input type="text" id="edit-user-name" class="input" required>
+                    <input type="text" id="edit-user-name" class="input" maxlength="255" required>
                 </div>
 
                 <div class="mb-4">
                     <label for="edit-user-email">Email</label>
-                    <input type="email" id="edit-user-email" class="input" required>
+                    <input type="email" id="edit-user-email" class="input" maxlength="255" required>
                 </div>
 
                 <div class="mb-4">
