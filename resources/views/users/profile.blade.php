@@ -1,5 +1,6 @@
 
 <x-layout>
+
     <h1 class="text-3xl font-bold mb-6">My Profile</h1>
 
     <section class="bg-white rounded-lg shadow p-6 max-w-xl">

@@ -1,6 +1,8 @@
 
+
 // Set hidden status for buttons based on auth
-export function updateAuthUI(user) {
+export function updateAuthUI(user) 
+{
     const isLoggedIn = !!user;
     const isAdmin = user?.role === 'admin';
 
@@ -23,3 +25,4 @@ export function updateAuthUI(user) {
         username.hidden = !isLoggedIn;
     }
 }
+

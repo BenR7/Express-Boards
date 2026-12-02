@@ -1,5 +1,5 @@
 <x-layout>
-    <h1>Manage Users</h1>
+    <h1 class="title text-center">Manage Users</h1>
 
     <div class="mx-auto max-w-screen-sm card">
         <p id="users-error" class="error" hidden></p>

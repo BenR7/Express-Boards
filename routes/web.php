@@ -33,3 +33,7 @@ Route::get('/admin/dashboard', function () {
 Route::get('/admin/users', function () {
     return view('admin.users');
     })->name('admin.users');
+
+Route::get('/admin/images', function () {
+    return view('admin.images');
+    })->name('admin.images');

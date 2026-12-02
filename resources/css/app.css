@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* hide the page until authenticated */
+body.auth-checking {
+    visibility: hidden;
+}
+
 @layer components {
     nav {
         @apply p-4 max-w-screen-lg mx-auto flex items-center justify-between;

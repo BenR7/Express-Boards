@@ -28,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/user/password', [ProfileApiController::class, 'updatePassword']);
     
     Route::post('/logout', [AuthController::class, 'logout']);
+    
     Route::post('/images', [ImageApiController::class, 'store']);
     Route::get('/images/mine', [ImageApiController::class, 'mine']);
     Route::get('/images/others', [ImageApiController::class, 'others']);
@@ -46,4 +47,5 @@ Route::middleware(['auth:sanctum', 'admin'])
         Route::get('/users', [AdminApiController::class, 'users']);
         Route::put('/users/{user}', [AdminApiController::class, 'update']);
         Route::delete('/users/{user}', [AdminApiController::class, 'destroy']);
+        Route::get('/images', [AdminApiController::class, 'images']);
     });
