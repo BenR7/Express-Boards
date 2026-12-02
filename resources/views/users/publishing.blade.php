@@ -8,8 +8,12 @@
         <p id="upload-error" class="text-red-600 mb-4" hidden></p>
         <p id="upload-success" class="text-green-600 mb-4" hidden></p>
 
+        {{-- get the list of categories --}}
+        <script>
+            window.imageCategories = @json(config('image_categories'));
+         </script>
+
         <form id="upload-form" class="space-y-4">
-            @csrf
             <div>
                 <label for="image-title" class="block font-medium mb-1">
                     Title
@@ -80,17 +84,16 @@
         <p id="edit-error" class="text-red-600 mb-4" hidden></p>
 
         <form id="edit-image-form" class="space-y-4">
-            @csrf
             <input type="hidden" id="edit-image-id">
 
             <div>
                 <label for="edit-title">Title</label>
-                <input type="text" id="edit-title" class="input w-full" required>
+                <input type="text" id="edit-title" class="input w-full" maxlength="255" required>
             </div>
 
             <div>
                 <label for="edit-description">Description</label>
-                <textarea id="edit-description" class="input w-full" rows="3"></textarea>
+                <textarea id="edit-description" class="input w-full" maxlength="2000" rows="3"></textarea>
             </div>
 
             <div>

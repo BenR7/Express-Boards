@@ -18,6 +18,55 @@ if (uploadForm && imagesContainer) {
         element.hidden = false;
     }
 
+    function validateImageData(title, description, category) {
+        if (!title.trim()) {
+            return 'Title is required.';
+        }
+
+        if (title.length > 255) {
+            return 'Title cannot exceed 255 characters.';
+        }
+
+        if (description.length > 2000) {
+            return 'Description cannot exceed 2000 characters.';
+        }
+
+        if (!category) {
+            return 'Please select a category.';
+        }
+
+        const categories = window.imageCategories;
+        
+        if (!categories.includes(category)) {
+            return 'Please select a valid category.';
+        }
+
+        return null;
+    }
+
+
+    function validateImage(file) {
+        if (!file) {
+            return 'Please select an image.';
+        }
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            return 'Only JPEG, PNG and WebP images are allowed.';
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            return 'Image must be smaller than 5 MB.';
+        }
+
+        return null;
+    }
+
     async function getErrorMessage(response) {
         const result = await response.json();
 
@@ -121,41 +170,72 @@ if (uploadForm && imagesContainer) {
 
     // Upload a new image.
     uploadForm.addEventListener('submit', async event => {
-        event.preventDefault();
+    event.preventDefault();
 
-        uploadError.hidden = true;
-        uploadSuccess.hidden = true;
+    uploadError.hidden = true;
+    uploadSuccess.hidden = true;
 
-        const formData = new FormData();
+    // Get data from the form
+    const title = document.getElementById('image-title').value.trim();
+    const description = document.getElementById('image-description').value.trim();
+    const category = document.getElementById('image-category').value;
+    const file = document.getElementById('image-file').files[0];
 
-        // Get data from the form
-        formData.append('title', document.getElementById('image-title').value);
-        formData.append('description', document.getElementById('image-description').value);
-        formData.append('category', document.getElementById('image-category').value);
-        formData.append('image', document.getElementById('image-file').files[0]);
+    // Validate text fields
+    const validationError = validateImageData(title, description, category);
 
-        // Send data to the api
-        try {
-            const response = await apiFetch('/api/images', {
-                method: 'POST',
-                body: formData
-            });
+    if (validationError) {
+        showError(uploadError, validationError);
+        return;
+    }
 
-            if (!response.ok) {
-                if (handleUnauthorised(response)) return;
-                throw new Error(await getErrorMessage(response));
-            }
+    // Validate image file
+    if (!file) {
+        showError(uploadError, 'Please select an image.');
+        return;
+    }
 
-            uploadForm.reset();
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
 
-            uploadSuccess.textContent = 'Image uploaded successfully.';
-            uploadSuccess.hidden = false;
+    if (!allowedTypes.includes(file.type)) {
+        showError(uploadError, 'Only JPEG, PNG and WebP images are allowed.');
+        return;
+    }
 
-            await loadImages();
+    if (file.size > 5 * 1024 * 1024) {
+        showError(uploadError, 'Image must be 5 MB or smaller.');
+        return;
+    }
 
-        } catch (error) {
-            showError(uploadError, error.message);
+    // Create form data using validated values
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('category', category);
+    formData.append('image', file);
+
+    // Send data to the API
+    try {
+        const response = await apiFetch('/api/images', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            if (handleUnauthorised(response)) return;
+            throw new Error(await getErrorMessage(response));
         }
+
+        uploadForm.reset();
+
+        uploadSuccess.textContent = 'Image uploaded successfully.';
+        uploadSuccess.hidden = false;
+
+        await loadImages();
+
+    } catch (error) {
+        showError(uploadError, error.message);
+    }
     });
 
     // Open the edit dialog.
@@ -177,10 +257,21 @@ if (uploadForm && imagesContainer) {
 
         const id = document.getElementById('edit-image-id').value;
 
+        const title = document.getElementById('edit-title').value.trim();
+        const description = document.getElementById('edit-description').value.trim();
+        const category = document.getElementById('edit-category').value;
+
+        const validationError = validateImageData(title, description, category);
+
+        if (validationError) {
+            showError(editError, validationError);
+            return;
+        }
+
         const updatedImage = {
-            title: document.getElementById('edit-title').value,
-            description: document.getElementById('edit-description').value,
-            category: document.getElementById('edit-category').value
+            title,
+            description,
+            category
         };
 
         try {

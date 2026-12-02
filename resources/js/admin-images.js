@@ -131,11 +131,26 @@ if (imagesContainer) {
 
         const id = document.getElementById('edit-image-id').value;
 
+        // Get the data from the form
         const updatedImage = {
-            title: document.getElementById('edit-image-title').value,
-            description: document.getElementById('edit-image-description').value,
+            title: document.getElementById('edit-image-title').value.trim(),
+            description: document.getElementById('edit-image-description').value.trim(),
             category: document.getElementById('edit-image-category').value
         };
+
+        // Validate the data
+        const validationError = validateImage(
+            updatedImage.title,
+            updatedImage.description,
+            updatedImage.category
+        );
+
+        // Show error messages to the user
+        if (validationError) {
+            editError.textContent = validationError;
+            editError.hidden = false;
+            return;
+        }
 
         // send the request to the api
         try {
@@ -150,7 +165,11 @@ if (imagesContainer) {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || 'Failed to update image.');
+                throw new Error(
+                    Object.values(result.errors ?? {}).flat().join(' ')
+                    || result.message
+                    || 'Failed to update image.'
+                );
             }
 
             editDialog.close();
@@ -177,7 +196,11 @@ if (imagesContainer) {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || 'Failed to delete image.');
+                throw new Error(
+                    Object.values(result.errors ?? {}).flat().join(' ')
+                    || result.message
+                    || 'Failed to delete image.'
+                );
             }
 
             loadImages(currentPage);
@@ -202,4 +225,24 @@ if (imagesContainer) {
     });
 
     loadImages();
+}
+
+function validateImage(title, description, category) {
+    if (!title) {
+        return 'Title is required.';
+    }
+
+    if (title.length > 255) {
+        return 'Title cannot exceed 255 characters.';
+    }
+
+    if (description.length > 2000) {
+        return 'Description cannot exceed 2000 characters.';
+    }
+
+    if (!window.imageCategories.includes(category)) {
+        return 'Please select a valid category.';
+    }
+
+    return null;
 }

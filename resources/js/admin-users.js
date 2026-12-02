@@ -119,12 +119,28 @@ if (usersTable) {
 
         const id = document.getElementById('edit-user-id').value;
 
+        // Get the data from the form
         const updatedUser = {
-            name: document.getElementById('edit-user-name').value,
-            email: document.getElementById('edit-user-email').value,
+            name: document.getElementById('edit-user-name').value.trim(),
+            email: document.getElementById('edit-user-email').value.trim(),
             role: document.getElementById('edit-user-role').value
         };
 
+        // Validate the data
+        const validationError = validateUser(
+            updatedUser.name,
+            updatedUser.email,
+            updatedUser.role
+        );
+
+        // Show errors to the user
+        if (validationError) {
+            editError.textContent = validationError;
+            editError.hidden = false;
+            return;
+        }
+
+        // Send data to the api
         try {
             const response = await apiFetch(`/api/admin/users/${id}`, {
                 method: 'PUT',
@@ -137,8 +153,12 @@ if (usersTable) {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || 'Failed to update user.');
-            }
+                throw new Error(
+                    Object.values(result.errors ?? {}).flat().join(' ')
+                    || result.message
+                    || 'Failed to update user.'
+                    );
+                }
 
             editDialog.close();
             loadUsers(currentPage);
@@ -186,4 +206,32 @@ if (usersTable) {
     });
 
     loadUsers();
+}
+
+function validateUser(name, email, role) {
+    if (!name) {
+        return 'Name is required.';
+    }
+
+    if (name.length > 255) {
+        return 'Name cannot exceed 255 characters.';
+    }
+
+    if (!email) {
+        return 'Email is required.';
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return 'Please enter a valid email address.';
+    }
+
+    if (email.length > 255) {
+        return 'Email cannot exceed 255 characters.';
+    }
+
+    if (!['user', 'admin'].includes(role)) {
+        return 'Please select a valid role.';
+    }
+
+    return null;
 }

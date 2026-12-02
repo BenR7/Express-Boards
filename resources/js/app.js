@@ -7,6 +7,9 @@ import './admin-images';
 import './dashboard';
 import './publishing';
 import './profile';
+import './login';
+import './register';
+import './layout';
 
 
 // Update the UI based on authentication and redirect users if they are not authorised
@@ -22,7 +25,7 @@ async function initialiseAuth() {
     const isProtectedPage = protectedPages.includes(window.location.pathname);
     const requiresAuth = isAdminPage || isProtectedPage;
 
-    // Redirect unauhorised users to login
+    // Redirect unauthorised users to login
     if (!token) {
         updateAuthUI(null);
 
