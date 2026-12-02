@@ -17,6 +17,10 @@ Route::view('/register', 'auth.register')->name('register');
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
+// Profile page
+Route::get('/profile', function () {return view('users.profile');
+    })->name('profile');
+
 // publishing page
 Route::get('/publishing', function () {return view('users.publishing');
     })->name('publishing');
@@ -29,3 +33,7 @@ Route::get('/admin/dashboard', function () {
 Route::get('/admin/users', function () {
     return view('admin.users');
     })->name('admin.users');
+
+Route::get('/admin/images', function () {
+    return view('admin.images');
+    })->name('admin.images');

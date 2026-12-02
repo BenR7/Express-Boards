@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\User;
+use App\Models\Image;
 
 class AdminApiController extends Controller
 {
@@ -82,6 +83,16 @@ class AdminApiController extends Controller
         return response()->json([
             'message' => 'User deleted successfully.',
         ]);
+    }
+
+    // Get all images ordered by latest first
+    public function images()
+    {
+        $images = Image::with('user:id,name')
+            ->latest()
+            ->paginate(12);
+
+        return response()->json($images);
     }
 }
 

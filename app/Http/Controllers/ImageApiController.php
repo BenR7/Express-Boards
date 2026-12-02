@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Image;
+use App\Models\User;
 
 class ImageApiController extends Controller
 {
@@ -125,5 +126,23 @@ class ImageApiController extends Controller
         return response()->json([
             'message' => 'Image deleted successfully.'
         ]);
+    }
+
+    // Return all of a users images
+    public function galleries(Request $request)
+    {
+        $users = User::query()
+            ->whereKeyNot($request->user()->id) // Don't include a users own images
+            ->whereHas('images') // don't include users with no images
+            ->with([ // get all images
+                'images' => function ($query) {
+                    $query->latest();
+                }
+            ])
+            ->withMax('images', 'created_at') // order the images
+            ->orderByDesc('images_max_created_at')
+            ->paginate(12);
+
+        return response()->json($users);
     }
 }

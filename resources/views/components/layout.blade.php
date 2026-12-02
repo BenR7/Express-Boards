@@ -8,22 +8,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-900">
+<body class="auth-checking bg-slate-100 text-slate-900">
     <header class="bg-slate-800 shadow-lg">
 
-    <nav>
+    <nav class="flex items-center justify-center gap-16 w-fit mx-auto py-3">
     <a href="/" class="nav-link">Home</a>
 
-    <a href="{{ route('admin.dashboard') }}"
-       class="nav-link"
-       admin-only
-       hidden>
-        Admin Area
-    </a>
-
-
     {{-- Dropdown menu --}}
-    <div class="relative grid place-items-center"
+    <div class="relative grid place-items-center z-50"
          x-data="{ open: false }"
          auth-only
          hidden>
@@ -36,6 +28,18 @@
             <div class="bg-white shadow-lg absolute top-10 right-0 rounded-lg overflow-hidden font-light">
 
                 <p class="username" id="username"></p>
+
+                <a href="{{ route('admin.dashboard') }}"
+                    class="block hover:bg-slate-100 pl-4 pr-8 py-2"
+                    admin-only
+                    hidden>
+                    Admin Area
+                </a>
+
+                <a href="{{ route('profile') }}"
+                    class="block hover:bg-slate-100 pl-4 pr-8 py-2">
+                    My Profile
+                </a>
 
                 <a href="{{ route('publishing') }}"
                     class="block hover:bg-slate-100 pl-4 pr-8 py-2">
@@ -64,7 +68,7 @@
 </nav>
 
     </header>
-    <main class="py-8 px-4 mx-auto max-w-screen-lg">{{ $slot }}
+    <main class="py-8 px-6 mx-auto w-full max-w-screen-2xl">{{ $slot }}
     </main> 
 </body>
 
